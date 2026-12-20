@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1e1b4b">
+<title>طراح تیر بتن‌آرمه (بدون خاموت - فقط خمشی) | RC Beam Flexure Designer</title>
+<style>
+:root{
+  --primary:#4f46e5;
+  --primary-hover:#4338ca;
+  --primary-soft:#eef2ff;
+  --accent:#d97706;
+  --accent-soft:#fef3c7;
+  --bg:#f4f4f6;
+  --card:#ffffff;
+  --surface:#f9fafb;
+  --ink:#18181b;
+  --muted:#52525b;
+  --line:#e4e4e7;
+  --header-bg:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);
+  --ok-bg:#ecfdf5;--ok-ink:#065f46;--ok-border:#a7f3d0;
+  --warn-bg:#fffbeb;--warn-ink:#92400e;--warn-border:#fde68a;
+  --bad-bg:#fef2f2;--bad-ink:#991b1b;--bad-border:#fecaca;
+  --concrete-fill:#e4e4e7;--concrete-stroke:#71717a;
+  --rebar-bot:#dc2626;--rebar-comp:#ea580c;--rebar-top:#2563eb;--stirrup:#059669;
+  --chart-grid:#d4d4d8;--chart-text:#3f3f46;
+  --shadow:0 4px 20px rgba(24,24,27,.06);
+}
+[data-theme="dark"]{
+  --primary:#818cf8;
+  --primary-hover:#6366f1;
+  --primary-soft:rgba(99,102,241,.16);
+  --accent:#fbbf24;
+  --accent-soft:rgba(251,191,36,.14);
+  --bg:#0b0f19;
+  --card:#131a2a;
+  --surface:#1b2438;
+  --ink:#f1f5f9;
+  --muted:#94a3b8;
+  --line:#27324a;
+  --header-bg:linear-gradient(135deg,#090d16 0%,#1e1b4b 60%,#312e81 100%);
+  --ok-bg:rgba(16,185,129,.15);--ok-ink:#6ee7b7;--ok-border:rgba(16,185,129,.35);
+  --warn-bg:rgba(245,158,11,.15);--warn-ink:#fcd34d;--warn-border:rgba(245,158,11,.35);
+  --bad-bg:rgba(239,68,68,.15);--bad-ink:#fca5a5;--bad-border:rgba(239,68,68,.35);
+  --concrete-fill:#1e293b;--concrete-stroke:#64748b;
+  --rebar-bot:#f87171;--rebar-comp:#fb923c;--rebar-top:#60a5fa;--stirrup:#34d399;
+  --chart-grid:#334155;--chart-text:#cbd5e1;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;transition:background-color .2s,border-color .2s,color .2s}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,'Segoe UI',Arial,sans-serif;line-height:1.68;font-size:14.5px}
+header{background:var(--header-bg);color:#fff;padding:22px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.wrap{max-width:1160px;margin:auto;padding:0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(21px,3.8vw,30px);margin:0;letter-spacing:-.2px}
+header p{margin:4px 0 0;color:#c7d2fe;font-size:13.5px}
+.head-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 15px;background:var(--primary);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:var(--primary-hover)}
+header button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px)}
+header button:hover{background:rgba(255,255,255,.24)}
+main{padding:20px 0 40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.col .card{margin-bottom:0}
+h2{font-size:16.5px;margin:0 0 12px;color:var(--ink);display:flex;align-items:center;gap:9px}
+h2 .num{background:var(--primary);color:#fff;border-radius:9px;width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;direction:ltr;text-align:left}
+input:focus,select:focus{outline:2px solid var(--primary);border-color:var(--primary)}
+.hint{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.btn-lg{width:100%;padding:12px 18px;font-size:15.5px;border-radius:12px;box-shadow:0 4px 14px rgba(79,70,229,.28)}
+.secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.secondary:hover{background:var(--primary-soft);border-color:var(--primary)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:2px 11px;font-size:12px;margin-top:6px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stage svg{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+#secSvg{max-width:310px;margin:auto}
+.cap{font-size:12px;color:var(--muted);text-align:center;margin:3px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.sq{width:14px;height:10px;border:2px solid var(--stirrup);border-radius:3px;display:inline-block}
+.badge{margin-top:12px;padding:12px 14px;border-radius:11px;background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-border);font-weight:700;font-size:13.5px}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-border)}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-border)}
+.empty-state{padding:36px 20px;text-align:center;border:2px dashed var(--line);border-radius:13px;background:var(--surface);color:var(--muted)}
+.empty-state strong{display:block;font-size:15.5px;color:var(--ink);margin-bottom:6px}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.metric small{display:block;color:var(--muted);font-size:12px}
+.metric strong{font-size:20px;direction:ltr;display:block;text-align:start;color:var(--ink);margin:2px 0}
+.metric.highlight{border-color:var(--primary);background:var(--primary-soft)}
+canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{padding:9px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--ink);background:var(--surface)}
+tr.active-row{background:var(--primary-soft)}
+.ltr{direction:ltr;text-align:left;unicode-bidi:embed;font-family:Consolas,monospace;font-size:12.5px}
+h3{font-size:15px;margin:18px 0 8px;color:var(--primary)}
+.notice{font-size:12.5px;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-border);padding:11px 13px;border-radius:10px;margin-top:12px}
+.info-box{font-size:13px;color:var(--ink);background:var(--primary-soft);border:1px solid var(--primary);padding:12px 14px;border-radius:10px;margin-top:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.on{color:var(--ok-ink);font-weight:700}.off{color:var(--bad-ink);font-weight:700}
+[hidden]{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.fields-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{header button,.actions,.col:first-child{display:none!important}#calcPanel,#stirrupPanel{display:block!important}.layout{grid-template-columns:1fr}.card{box-shadow:none;break-inside:avoid}}
+
+.credits-bar{
+  margin-top:12px;
+  padding:10px 14px;
+  border-radius:12px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  align-items:center;
+  font-size:13px;
+  color:#e0e7ff;
+}
+.credits-bar strong{color:#fff;font-weight:700}
+@media print{.credits-bar{background:#f4f4f6;color:#18181b;border-color:#d4d4d8}.credits-bar strong{color:#18181b}}
+
+</style>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1 id="brand">طراح تیر بتن‌آرمه</h1>
+      <p id="subtitle">انتخاب خودکار آرماتورهای کششی و فشاری با فرمول‌های ACI 318-19</p>
+      <span class="tag">Design Basis: ACI 318-19</span>
+    </div>
+    <div class="head-btns">
+      <button id="themeBtn" type="button">🌙 حالت تاریک</button>
+      <button id="installPwaBtn" type="button" hidden>📲 نصب اپ</button>
+      <button id="langBtn" type="button">English</button>
+    </div>
+  
+    <div class="credits-bar" aria-label="academic credits">
+      <span><strong data-fa="دانشگاه بیرجند" data-en="University of Birjand">دانشگاه بیرجند</strong></span>
+      <span>·</span>
+      <span><span data-fa="دانشجویان:" data-en="Students:">دانشجویان:</span> <strong>سجاد سبزه کار</strong> &amp; <strong>طاها طوفانی</strong></span>
+      <span>·</span>
+      <span><span data-fa="استاد محترم:" data-en="Instructor:">استاد محترم:</span> <strong>دکتر حمید رضا ناصری</strong></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="layout">
+
+<div class="col">
+  <div class="card">
+    <h2><span class="num">۱</span><span data-fa="مشخصات مقطع و مصالح" data-en="Section and material properties">مشخصات مقطع و مصالح</span></h2>
+    <div class="fields">
+      <div><label data-fa="عرض تیر b (mm)" data-en="Beam width b (mm)">عرض تیر b (mm)</label><input id="b" type="number" min="100" value="300"></div>
+      <div><label data-fa="ارتفاع کل h (mm)" data-en="Overall depth h (mm)">ارتفاع کل h (mm)</label><input id="h" type="number" min="150" value="500"></div>
+      <div><label data-fa="پوشش آزاد بتن cover (mm)" data-en="Clear concrete cover (mm)">پوشش آزاد بتن cover (mm)</label><input id="cover" type="number" min="10" value="40"></div>
+      <div><label data-fa="مقاومت فشاری بتن f'c (MPa)" data-en="Concrete strength f'c (MPa)">مقاومت فشاری بتن f'c (MPa)</label><input id="fc" type="number" min="10" value="25"></div>
+      <div style="grid-column:1/-1"><label data-fa="تنش تسلیم فولاد fy (MPa)" data-en="Steel yield strength fy (MPa)">تنش تسلیم فولاد fy (MPa)</label><input id="fy" type="number" min="200" value="420"></div>
+    </div>
+    <p class="hint" data-fa="قطر و تعداد میلگردهای کششی، فشاری (در صورت نیاز) و نگهدارنده بالا به‌صورت خودکار بر اساس فرمول‌های آیین‌نامه ACI 318-19 و محدودیت عرض مقطع انتخاب می‌شوند." data-en="Diameters and counts of tension, compression (if required), and top hanger bars are selected automatically using ACI 318-19 formulas and section width rules.">قطر و تعداد میلگردهای کششی، فشاری (در صورت نیاز) و نگهدارنده بالا به‌صورت خودکار بر اساس فرمول‌های آیین‌نامه ACI 318-19 و محدودیت عرض مقطع انتخاب می‌شوند.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">۲</span><span data-fa="دهانه و بارگذاری" data-en="Span and loading">دهانه و بارگذاری</span></h2>
+    <div class="fields">
+      <div style="grid-column:1/-1"><label data-fa="دهانه L (m)" data-en="Span L (m)">دهانه L (m)</label><input id="L" type="number" min="0.5" step=".1" value="6"></div>
+      
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabDL" type="button" data-fa="بار مرده و زنده D + L" data-en="Dead + live load D + L">بار مرده و زنده D + L</button>
+      <button class="tab" id="tabFact" type="button" data-fa="ورود مستقیم Mu" data-en="Direct Mu input">ورود مستقیم Mu</button>
+    </div>
+    <div id="dlFields" class="fields">
+      <div><label data-fa="بار مرده گسترده D (kN/m)" data-en="Dead load D (kN/m)">بار مرده گسترده D (kN/m)</label><input id="D" type="number" min="0" step=".1" value="10"></div>
+      <div><label data-fa="بار زنده گسترده L (kN/m)" data-en="Live load L (kN/m)">بار زنده گسترده L (kN/m)</label><input id="Live" type="number" min="0" step=".1" value="8"></div>
+      <div><label data-fa="ضریب بار مرده γD" data-en="Dead load factor γD">ضریب بار مرده γD</label><input id="gammaD" type="number" min="0" step=".05" value="1.2"></div>
+      <div><label data-fa="ضریب بار زنده γL" data-en="Live load factor γL">ضریب بار زنده γL</label><input id="gammaL" type="number" min="0" step=".05" value="1.6"></div>
+    </div>
+    <div id="factFields" class="fields" hidden>
+      <div style="grid-column:1/-1"><label data-fa="لنگر نهایی Mu (kN·m)" data-en="Factored moment Mu (kN·m)">لنگر نهایی Mu (kN·m)</label><input id="Mu" type="number" min="0" value="150"></div>
+      
+    </div>
+    <p class="hint" data-fa="ترکیب نمونه: wu = 1.2D + 1.6L؛ برای ترکیب‌های دیگر ضرایب را تغییر دهید. وزن خود تیر خودکار اضافه نمی‌شود." data-en="Sample combination: wu = 1.2D + 1.6L; change factors for other combinations. Self-weight is not added automatically.">ترکیب نمونه: wu = 1.2D + 1.6L؛ برای ترکیب‌های دیگر ضرایب را تغییر دهید. وزن خود تیر خودکار اضافه نمی‌شود.</p>
+    <div class="actions">
+      <button id="calcBtn" class="btn-lg" type="button" data-fa="⚡ محاسبه و رسم شماتیک" data-en="⚡ Calculate & Draw Schematic">⚡ محاسبه و رسم شماتیک</button>
+      <button class="secondary" id="reset" type="button">بازنشانی</button>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <div class="card">
+    <h2><span class="num">۳</span><span data-fa="شماتیک تیر و آرماتورگذاری" data-en="Beam and reinforcement schematic">شماتیک تیر و آرماتورگذاری</span></h2>
+
+    <div id="emptyState" class="empty-state">
+      <strong data-fa="آماده برای طراحی و رسم شماتیک" data-en="Ready to design and render schematic">آماده برای طراحی و رسم شماتیک</strong>
+      <span data-fa="ابعاد مقطع، مصالح و بارگذاری را وارد کرده و دکمه «⚡ محاسبه و رسم شماتیک» را بزنید تا آرماتورهای کششی و فشاری به‌صورت خودکار تعیین و ترسیم شوند." data-en="Enter section dimensions, materials, and loads, then click '⚡ Calculate & Draw Schematic' to automatically determine and draw tension and compression reinforcement.">ابعاد مقطع، مصالح و بارگذاری را وارد کرده و دکمه «⚡ محاسبه و رسم شماتیک» را بزنید تا آرماتورهای کششی و فشاری به‌صورت خودکار تعیین و ترسیم شوند.</span>
+    </div>
+
+    <div id="schematicArea" hidden>
+      <div class="stage">
+        <div class="two">
+          <div><svg id="secSvg" viewBox="0 0 330 400" role="img" aria-label="cross section"></svg><p class="cap" data-fa="مقطع عرضی (با مقیاس)" data-en="Cross-section (to scale)">مقطع عرضی (با مقیاس)</p></div>
+          <div><svg id="elvSvg" viewBox="0 0 520 250" role="img" aria-label="elevation"></svg><p class="cap" data-fa="نمای طولی (غیرمقیاس)" data-en="Elevation (not to scale)">نمای طولی (غیرمقیاس)</p></div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="badge" id="badge"></div>
+      <div class="actions">
+        <button id="toggleCalc" type="button" aria-expanded="false">نمایش محاسبات</button>
+        
+        <button class="secondary" id="print" type="button">چاپ / ذخیره PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- بخش محاسبات و نتایج طراحی خمشی -->
+<section class="card" id="calcPanel" hidden>
+  <h2><span class="num">۴</span><span data-fa="محاسبات و نتایج طراحی خمشی" data-en="Flexural design calculations and results">محاسبات و نتایج طراحی خمشی</span></h2>
+  <div class="results">
+    <div class="metric"><small data-fa="عمق مؤثر d" data-en="Effective depth d">عمق مؤثر d</small><strong id="dval">—</strong><small>mm</small></div>
+    <div class="metric"><small data-fa="لنگر نهایی Mu" data-en="Factored moment Mu">لنگر نهایی Mu</small><strong id="mval">—</strong><small>kN·m</small></div>
+    
+    <div class="metric highlight"><small data-fa="فولاد کششی موردنیاز As" data-en="Required tension steel As">فولاد کششی موردنیاز As</small><strong id="asval">—</strong><small>mm²</small></div>
+    <div class="metric highlight"><small data-fa="فولاد فشاری موردنیاز As'" data-en="Required compression steel As'">فولاد فشاری موردنیاز As'</small><strong id="ascval">—</strong><small>mm²</small></div>
+    <div class="metric"><small data-fa="حداقل فولاد As,min" data-en="Minimum steel As,min">حداقل فولاد As,min</small><strong id="asmin">—</strong><small>mm²</small></div>
+    <div class="metric"><small data-fa="میلگرد کششی پیشنهادی" data-en="Selected tension bars">میلگرد کششی پیشنهادی</small><strong id="bars">—</strong><small id="barDia">—</small></div>
+    <div class="metric"><small data-fa="میلگرد فشاری / بالا" data-en="Compression / top bars">میلگرد فشاری / بالا</small><strong id="cbars">—</strong><small id="cbarDia">—</small></div>
+    <div class="metric"><small data-fa="ظرفیت طراحی φMn" data-en="Design strength φMn">ظرفیت طراحی φMn</small><strong id="phiMn">—</strong><small>kN·m</small></div>
+  </div>
+
+  <h3 data-fa="مرحله‌به‌مرحله طراحی خمشی" data-en="Step-by-step flexural design">مرحله‌به‌مرحله طراحی خمشی</h3>
+  <table id="steps"></table>
+
+  <h3 data-fa="نمودارهای تیر ساده (بار گسترده یکنواخت)" data-en="Simply supported beam diagrams (uniform load)">نمودارهای تیر ساده (بار گسترده یکنواخت)</h3>
+  <p class="hint" id="diagNote"></p>
+  
+  <label data-fa="لنگر خمشی M (kN·m) — در سمت کشش رسم شده" data-en="Bending moment M (kN·m) — plotted on tension side">لنگر خمشی M (kN·m) — در سمت کشش رسم شده</label><canvas id="moment" width="900" height="230"></canvas>
+  
+
+  <h3 data-fa="فرضیات و محدودیت‌ها" data-en="Assumptions and limitations">فرضیات و محدودیت‌ها</h3>
+  <p class="notice" data-fa="ابزار آموزشی برای مقطع مستطیلی، بتن معمولی (λ=1) بر اساس ACI 318-19. انتخاب قطر و تعداد میلگردهای کششی و فشاری به‌صورت خودکار از بین سایزهای استاندارد (Ø14 تا Ø28) انجام می‌شود تا ضمن تأمین سطح مقطع موردنیاز، حداقل فاصله آزاد میلگردها و ترجیح چیدمان تک‌ردیفه رعایت شود. پیچش، خیز، ترک، طول مهاری، وصله و ضوابط لرزه‌ای طراحی نمی‌شوند؛ برای طراحی اجرایی استفاده نشود." data-en="Educational tool for rectangular sections and normal-weight concrete (λ=1) per ACI 318-19. Tension and compression bar diameters and counts are selected automatically from standard sizes (Ø14–Ø28) to satisfy required steel area, clear spacing, and single-layer preference. Torsion, deflection, cracking, development, splices and seismic provisions are not included; not for construction use.">ابزار آموزشی برای مقطع مستطیلی، بتن معمولی (λ=1) بر اساس ACI 318-19. انتخاب قطر و تعداد میلگردهای کششی و فشاری به‌صورت خودکار از بین سایزهای استاندارد (Ø14 تا Ø28) انجام می‌شود تا ضمن تأمین سطح مقطع موردنیاز، حداقل فاصله آزاد میلگردها و ترجیح چیدمان تک‌ردیفه رعایت شود. پیچش، خیز، ترک، طول مهاری، وصله و ضوابط لرزه‌ای طراحی نمی‌شوند؛ برای طراحی اجرایی استفاده نشود.</p>
+</section>
+
+<!-- بخش پایانی: اجرای خاموت (حذف‌شده در نسخه بدون خاموت) -->
+<section class="card" id="stirrupPanel" hidden style="display:none!important">
+  <h2><span class="num">۵</span><span data-fa="اجرای خاموت (مرحله‌ی آخر)" data-en="Stirrup design (final step)">اجرای خاموت (مرحله‌ی آخر)</span> <span class="pill" data-fa="مرحله نهایی" data-en="Final Stage">مرحله نهایی</span></h2>
+  <p class="hint" data-fa="طراحی خمشی (آرماتور کششی و فشاری) اولویت اول است. در این مرحله‌ی پایانی خاموت را طراحی و روی نقشه اجرا می‌کنیم و بررسی می‌کنیم آیا تغییر قطر خاموت (از طریق d و d') روی تعداد یا قطر میلگردهای طولی اثر می‌گذارد یا خیر." data-en="Flexural design (tension and compression steel) comes first. In this final stage we detail and display the stirrups and check whether changing stirrup diameter affects the longitudinal bars via d and d'.">طراحی خمشی (آرماتور کششی و فشاری) اولویت اول است. در این مرحله‌ی پایانی خاموت را طراحی و روی نقشه اجرا می‌کنیم و بررسی می‌کنیم آیا تغییر قطر خاموت (از طریق d و d') روی تعداد یا قطر میلگردهای طولی اثر می‌گذارد یا خیر.</p>
+
+  <div class="fields-3" style="margin-top:12px">
+    <div><label data-fa="قطر خاموت φst (mm)" data-en="Stirrup diameter φst (mm)">قطر خاموت φst (mm)</label><input id="st" type="number" min="6" max="16" value="10"></div>
+    <div><label data-fa="تعداد شاخه خاموت" data-en="Number of stirrup legs">تعداد شاخه خاموت</label><select id="legs"><option value="2" selected>2 شاخه (Two-leg)</option><option value="3">3 شاخه (Three-leg)</option><option value="4">4 شاخه (Four-leg)</option></select></div>
+    <div><label data-fa="فاصله خاموت نهایی (mm)" data-en="Final stirrup spacing (mm)">فاصله خاموت نهایی (mm)</label><input id="sOut" type="text" readonly value="—"></div>
+  </div>
+
+  <div class="results" style="margin-top:12px">
+    <div class="metric"><small>Vu</small><strong id="svVu">—</strong><small>kN</small></div>
+    <div class="metric"><small>φVc</small><strong id="svVc">—</strong><small>kN</small></div>
+    <div class="metric"><small>φVs</small><strong id="svVs">—</strong><small>kN</small></div>
+    <div class="metric highlight"><small data-fa="خاموت انتخابی" data-en="Selected stirrup">خاموت انتخابی</small><strong id="svS">—</strong><small id="svS2">mm</small></div>
+    <div class="metric"><small data-fa="عمق مؤثر d با خاموت فعلی" data-en="Effective depth d">عمق مؤثر d با خاموت فعلی</small><strong id="svD">—</strong><small>mm</small></div>
+    <div class="metric"><small data-fa="فاصله مجاز حداکثر s,max" data-en="Max code spacing s,max">فاصله مجاز حداکثر s,max</small><strong id="svSmax">—</strong><small>mm</small></div>
+  </div>
+
+  <div class="badge" id="stBadge"></div>
+
+  <h3 data-fa="مراحل محاسبه‌ی خاموت" data-en="Stirrup calculation steps">مراحل محاسبه‌ی خاموت</h3>
+  <table id="stSteps"></table>
+
+  <h3 data-fa="اثر قطر خاموت بر میلگردهای طولی (کششی و فشاری)" data-en="Effect of stirrup diameter on longitudinal bars">اثر قطر خاموت بر میلگردهای طولی (کششی و فشاری)</h3>
+  <table id="stTable"></table>
+  <div class="info-box" id="stConclusion"></div>
+
+  <h3 data-fa="گزینه‌های جایگزین قطر میلگرد کششی (با خاموت فعلی)" data-en="Alternative tension bar diameters (with current stirrup)">گزینه‌های جایگزین قطر میلگرد کششی (با خاموت فعلی)</h3>
+  <table id="dbTable"></table>
+</section>
+</main>
+<footer>RC Beam Designer · ACI 318-19 · Automated Longitudinal Rebar Selection + Final Shear Detailing</footer>
+
+<script>
+let lang='fa',hasCalculated=false,calcOpen=false,stirOn=false,mode='DL',theme='light';
+const $=id=>document.getElementById(id);
+const tr=(fa,en)=>lang==='fa'?fa:en;
+const Es=200000;
+const f=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
+
+function setTheme(th){
+  theme=th;
+  document.documentElement.setAttribute('data-theme',th);
+  $('themeBtn').textContent=th==='dark'?tr('☀️ حالت روشن','☀️ Light Mode'):tr('🌙 حالت تاریک','🌙 Dark Mode');
+  if(hasCalculated)run();
+}
+$('themeBtn').onclick=()=>setTheme(theme==='light'?'dark':'light');
+
+function setLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+  $('langBtn').textContent=lang==='fa'?'English':'فارسی';
+  $('brand').textContent=tr('طراح تیر بتن‌آرمه','RC Beam Designer');
+  $('subtitle').textContent=tr('انتخاب خودکار آرماتورهای کششی و فشاری با فرمول‌های ACI 318-19','Automated Tension & Compression Rebar Selection via ACI 318-19');
+  document.querySelectorAll('[data-fa]').forEach(el=>{const v=el.dataset[lang==='fa'?'fa':'en'];if(v)el.textContent=v});
+  $('reset').textContent=tr('بازنشانی','Reset');
+  $('print').textContent=tr('چاپ / ذخیره PDF','Print / Save PDF');
+  setTheme(theme);
+  updToggle();
+  if(hasCalculated)run();
+}
+function updToggle(){
+  $('toggleCalc').textContent=calcOpen?tr('پنهان کردن محاسبات','Hide calculations'):tr('نمایش محاسبات','Show calculations');
+  $('toggleCalc').setAttribute('aria-expanded',calcOpen);
+
+}
+function setMode(m){
+  mode=m;
+  $('tabDL').classList.toggle('active',m==='DL');
+  $('tabFact').classList.toggle('active',m==='FACT');
+  $('dlFields').hidden=m!=='DL';
+  $('factFields').hidden=m!=='FACT';
+  if(hasCalculated)run();
+}
+$('tabDL').onclick=()=>setMode('DL');
+$('tabFact').onclick=()=>setMode('FACT');
+$('langBtn').onclick=()=>{lang=lang==='fa'?'en':'fa';setLang()};
+$('toggleCalc').onclick=()=>{
+  calcOpen=!calcOpen;$('calcPanel').hidden=!calcOpen;updToggle();
+  if(calcOpen){run();$('calcPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+};
+
+$('print').onclick=()=>{
+  if(!hasCalculated)return;
+  const wC=calcOpen;
+  if(!wC){$('calcPanel').hidden=false;calcOpen=true}
+  run();window.print();
+  if(!wC){$('calcPanel').hidden=true;calcOpen=false}
+  updToggle();run();
+};
+$('reset').onclick=()=>{
+  [['b',300],['h',500],['cover',40],['st',10],['fc',25],['fy',420],['L',6],['D',10],['Live',8],['gammaD',1.2],['gammaL',1.6],['Mu',150]].forEach(([i,v])=>$(i).value=v);
+  $('legs').value='2';
+  hasCalculated=false;
+  calcOpen=false;
+  stirOn=false;
+  $('emptyState').hidden=false;
+  $('schematicArea').hidden=true;
+  $('calcPanel').hidden=true;
+  $('stirrupPanel').hidden=true;
+  updToggle();
+  setMode('DL');
+};
+
+$('calcBtn').onclick=()=>{
+  hasCalculated=true;
+  $('emptyState').hidden=true;
+  $('schematicArea').hidden=false;
+  run();
+  $('schematicArea').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+// Recalculate dynamically if stirrup parameters are changed after initial design
+$('st').addEventListener('input',()=>{if(hasCalculated)run()});
+$('legs').addEventListener('change',()=>{if(hasCalculated)run()});
+
+/* ---------- inputs ---------- */
+function readParams(){
+  const g=id=>+$(id).value;
+  const p={
+    b:g('b'),h:g('h'),cov:g('cover'),fc:g('fc'),fy:g('fy'),
+    L:g('L'),stIn:g('st'),legs:Math.max(2,Math.round(g('legs')||2)),mode
+  };
+  if(![p.b,p.h,p.cov,p.fc,p.fy,p.L,p.stIn].every(v=>Number.isFinite(v)&&v>0))return{err:tr('ورودی‌ها نامعتبرند؛ مقادیر مثبت وارد کنید.','Invalid inputs. Enter positive values.')};
+  if(mode==='DL'){
+    p.D=g('D');p.Lv=g('Live');p.gD=g('gammaD');p.gL=g('gammaL');
+    if(![p.D,p.Lv,p.gD,p.gL].every(v=>Number.isFinite(v)&&v>=0))return{err:tr('بارها و ضرایب باید نامنفی باشند.','Loads and factors must be non-negative.')};
+    p.wu=p.gD*p.D+p.gL*p.Lv;if(!(p.wu>0))return{err:tr('بار نهایی باید مثبت باشد.','Factored load must be positive.')};
+    p.Mu=p.wu*p.L*p.L/8;p.Vu=0;
+  }else{
+    p.Mu=g('Mu');p.Vu=0;
+    if(!(p.Mu>=0))return{err:tr('Mu باید نامنفی باشد.','Mu must be non-negative.')};
+    p.wu=8*p.Mu/(p.L*p.L);
+  }
+  return p;
+}
+
+/* ---------- flexure: automatic selection of bar diameter & count ---------- */
+function phiOf(eps,fy){const ey=fy/Es;if(eps>=.005)return .9;if(eps<=ey)return .65;return .65+.25*(eps-ey)/(.005-ey)}
+
+function flexWithDia(p0,st,db,dt){
+  const {b,h,cov,fc,fy,Mu}=p0;
+  const ntop=2; // 2 constructive hanger bars if singly reinforced
+  const beta=fc<=28?.85:Math.max(.65,.85-.05*(fc-28)/7);
+  const gap=Math.max(25,db),gapT=Math.max(25,dt),area=Math.PI*db*db/4,areaT=Math.PI*dt*dt/4;
+  const innerW=b-2*(cov+st);
+  if(innerW<=db)return{err:tr('عرض داخلی تیر برای جایگذاری میلگرد کافی نیست.','Inner beam width too small for bar placement.')};
+  const perLayer=Math.max(1,Math.floor((innerW-db)/(db+gap))+1);
+  const perTop=Math.max(1,Math.floor((innerW-dt)/(dt+gapT))+1);
+  const dp=cov+st+dt/2;
+  const dOf=n=>h-cov-st-db/2-(n-1)*(db+gap)/2;
+
+  const capacity=(As,Asc,d)=>{
+    const fsc=c=>Math.max(-fy,Math.min(fy,Es*.003*(c-dp)/c));
+    const eq=c=>{const a=beta*c;return .85*fc*b*a+Asc*(fsc(c)-(dp<a?.85*fc:0))-As*Math.min(fy,Es*.003*(d-c)/c)};
+    let lo=.01,hi=d;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(eq(m)<0)lo=m;else hi=m}
+    const c=(lo+hi)/2,a=beta*c,fs=Math.min(fy,Es*.003*(d-c)/c),fsp=fsc(c),eps=.003*(d-c)/c,phi=phiOf(eps,fy);
+    const Mn=(.85*fc*b*a*(d-a/2)+Asc*(fsp-(dp<a?.85*fc:0))*(d-dp))/1e6;
+    return{c,a,fs,fsp,eps,phi,Mn,M:phi*Mn};
+  };
+
+  let layers=1,d,sol,n;
+  for(let it=0;it<5;it++){
+    d=dOf(layers);if(d<=dp+20)return{err:tr('ارتفاع مؤثر بسیار کم است؛ ارتفاع تیر را بیشتر کنید.','Effective depth too small; increase beam depth.')};
+    const Asmin=Math.max(.25*Math.sqrt(fc)/fy,1.4/fy)*b*d;
+    const cmax=.375*d,amax=beta*cmax,As1=.85*fc*b*amax/fy,Mn1=As1*fy*(d-amax/2)/1e6,phiMn1=.9*Mn1;
+    const needComp=Mu>phiMn1+1e-9;
+    let req=0,AscReq=0,fscD=0,Mn2=0;
+    if(!needComp){
+      if(Mu>0){let lo=0,hi=As1;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(capacity(m,0,d).M<Mu)lo=m;else hi=m}req=hi}
+    }else{
+      const epsc=.003*(cmax-dp)/cmax;fscD=Math.min(fy,Es*epsc);
+      if(!(fscD>.85*fc))return{err:tr('d\' نسبت به عمق تار خنثی زیاد است؛ فولاد فشاری مؤثر نیست. ارتفاع مقطع را بیشتر کنید.','d\' is too large relative to neutral axis; compression steel is ineffective. Increase beam depth.')};
+      Mn2=Mu/.9-Mn1;AscReq=Mn2*1e6/((fscD-.85*fc)*(d-dp));
+      req=As1+AscReq*(fscD-.85*fc)/fy;
+    }
+    const As=Math.max(req,Asmin);
+    n=Math.max(2,Math.ceil(As/area));
+    sol={Asmin,cmax,amax,As1,Mn1,phiMn1,needComp,req,AscReq,fscD,Mn2,As};
+    const nl=Math.ceil(n/perLayer);
+    if(nl<=layers)break;layers=nl;
+  }
+  const Asprov=n*area;
+  let nTop=ntop,cap;
+  if(sol.needComp)nTop=Math.max(ntop,2,Math.ceil(sol.AscReq/areaT));
+  for(let k=0;k<12;k++){
+    cap=capacity(Asprov,sol.needComp?nTop*areaT:0,d);
+    if(!sol.needComp||(cap.M+1e-9>=Mu&&cap.eps>=.004))break;nTop++;
+  }
+  const Ascprov=sol.needComp?nTop*areaT:0;
+  const tooMany=layers>3,topTooMany=sol.needComp&&nTop>perTop;
+  const flexOk=!tooMany&&!topTooMany&&cap.eps>=.004&&cap.M+1e-9>=Mu;
+  return{...p0,db,dt,ntop,st,beta,gap,gapT,area,areaT,perLayer,perTop,dp,d,layers,n,Asprov,nTop,Ascprov,...sol,cap,tooMany,topTooMany,flexOk};
+}
+
+// Automatically pick optimal standard bar diameters (db for tension, dt for compression/hangers)
+function autoFlex(p0,st){
+  const tensionDias=[14,16,18,20,22,25,28];
+  const compDias=[12,14,16,18,20,22,25];
+  let best=null,bestScore=Infinity,firstErr=null;
+
+  for(const db of tensionDias){
+    // First test with constructive top bar Ø12/Ø14 to see if compression steel is needed
+    const probe=flexWithDia(p0,st,db,14);
+    if(probe.err){if(!firstErr)firstErr=probe;continue}
+    const dtCandidates=probe.needComp?compDias:[12];
+    for(const dt of dtCandidates){
+      const cand=flexWithDia(p0,st,db,dt);
+      if(cand.err){if(!firstErr)firstErr=cand;continue}
+      if(!cand.flexOk){
+        if(!best)best=cand;
+        continue;
+      }
+      // Engineering scoring:
+      // 1) Strongly prefer single layer (layers === 1)
+      // 2) Practical bar count (2 to 5 bars per layer)
+      // 3) Minimize excess steel area waste
+      const layerPenalty=(cand.layers-1)*5000;
+      const countPenalty=(cand.n>5?(cand.n-5)*400:0)+(cand.nTop>4?(cand.nTop-4)*300:0);
+      const waste=(cand.Asprov-cand.As)+(cand.needComp?(cand.Ascprov-cand.AscReq):0);
+      const score=layerPenalty+countPenalty+waste;
+      if(score<bestScore){
+        bestScore=score;
+        best=cand;
+      }
+    }
+  }
+  return best||firstErr||{err:tr('طراحی با مقطع فعلی امکان‌پذیر نیست؛ ابعاد تیر را بزرگ‌تر کنید.','Design not feasible with current section; enlarge beam dimensions.')};
+}
+
+/* ---------- shear / stirrups (ACI 318-19 simplified) ---------- */
+function shear(p,d,st){
+  const{b,fc,fy,Vu,legs}=p,phiV=.75,fyt=Math.min(fy,420),rt=Math.sqrt(fc);
+  const Vc=.17*rt*b*d/1000,VsMax=.66*rt*b*d/1000,Vs=Math.max(0,Vu/phiV-Vc);
+  const needMin=Vu>phiV*Vc/2,Av=legs*Math.PI*st*st/4;
+  const avsMin=Math.max(.062*rt*b/fyt,.35*b/fyt);
+  const avsReq=Math.max(Vs*1000/(fyt*d),needMin?avsMin:0);
+  const sLim=Vs>.33*rt*b*d/1000?Math.min(d/4,300):Math.min(d/2,600);
+  const sCalc=avsReq>0?Av/avsReq:Infinity;
+  const s=avsReq>0?Math.max(0,Math.floor(Math.min(sCalc,sLim)/5)*5):Math.floor(sLim/5)*5;
+  return{phiV,fyt,Vc,VsMax,Vs,needMin,Av,avsMin,avsReq,sLim,sCalc,s,shearOk:Vs<=VsMax&&s>=50};
+}
+
+function compute(){
+  const p=readParams();if(p.err)return p;
+  const fl=autoFlex(p,p.stIn);if(fl.err)return fl;
+  const sh=shear(fl,fl.d,fl.st);
+  return{p,...fl,...sh,Vu:p.Vu,mode:p.mode,ok:fl.flexOk&&(!stirOn||sh.shearOk)};
+}
+
+/* ---------- SVG schematics ---------- */
+const S=(tag,attrs,txt)=>{let o='<'+tag;for(const k in attrs)o+=` ${k}="${attrs[k]}"`;return o+(txt===undefined?'/>':'>'+txt+'</'+tag+'>')};
+function cssVar(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()}
+
+function drawSection(r){
+  const cFill=cssVar('--concrete-fill'),cStroke=cssVar('--concrete-stroke'),cBot=cssVar('--rebar-bot'),cComp=cssVar('--rebar-comp'),cTop=cssVar('--rebar-top'),cSt=cssVar('--stirrup'),cMuted=cssVar('--muted');
+  const txtAttr={'font-family':'Tahoma,Arial','font-size':13,fill:cMuted,style:'direction:ltr;unicode-bidi:plaintext'};
+  const dimLine=(x1,y1,x2,y2)=>S('line',{x1,y1,x2,y2,stroke:cMuted,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'});
+
+  const mx=62,my=34,maxW=200,maxH=290;
+  const s=Math.min(maxW/r.b,maxH/r.h),bw=r.b*s,bh=r.h*s,ox=mx+(maxW-bw)/2+10,oy=my;
+  let o=`<defs><marker id="ar" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${cMuted}"/></marker></defs>`;
+  o+=S('rect',{x:ox,y:oy,width:bw,height:bh,fill:cFill,stroke:cStroke,'stroke-width':2});
+
+  // stirrups omitted in no-stirrup version
+
+  const rt=Math.max(3.5,r.db*s/2),x0=r.cov+r.st+r.db/2,x1=r.b-x0;
+  let rem=r.n;
+  for(let k=0;k<r.layers;k++){
+    const cnt=Math.min(r.perLayer,rem);rem-=cnt;
+    const yy=oy+(r.h-r.cov-r.st-r.db/2-k*(r.db+r.gap))*s;
+    for(let i=0;i<cnt;i++){const xx=cnt===1?r.b/2:x0+i*(x1-x0)/(cnt-1);o+=S('circle',{cx:ox+xx*s,cy:yy,r:rt,fill:cBot,stroke:'#fff','stroke-width':1})}
+  }
+  if(r.nTop>0){
+    const rh=Math.max(3.5,r.dt*s/2),hx0=r.cov+r.st+r.dt/2,hx1=r.b-hx0,fill=r.needComp?cComp:cTop;
+    for(let i=0;i<r.nTop;i++){const xx=r.nTop===1?r.b/2:hx0+i*(hx1-hx0)/(r.nTop-1);o+=S('circle',{cx:ox+xx*s,cy:oy+r.dp*s,r:rh,fill,stroke:'#fff','stroke-width':1})}
+  }
+  const by=oy+bh+26;
+  o+=dimLine(ox,by,ox+bw,by)+S('text',{...txtAttr,x:ox+bw/2,y:by+16,'text-anchor':'middle'},'b = '+f(r.b,0));
+  const rx=ox+bw+24;
+  o+=dimLine(rx,oy,rx,oy+bh)+S('text',{...txtAttr,x:rx+8,y:oy+bh/2,transform:`rotate(90 ${rx+8} ${oy+bh/2})`,'text-anchor':'middle'},'h = '+f(r.h,0));
+  const lx=ox-22,yd=oy+r.d*s;
+  o+=dimLine(lx,oy,lx,yd)+S('text',{...txtAttr,x:lx-8,y:(oy+yd)/2,transform:`rotate(-90 ${lx-8} ${(oy+yd)/2})`,'text-anchor':'middle'},'d = '+f(r.d,0));
+  o+=S('line',{x1:lx-4,y1:yd,x2:ox+bw,y2:yd,stroke:cMuted,'stroke-dasharray':'4 3','stroke-opacity':.5});
+  if(r.needComp){
+    const yp=oy+r.dp*s;
+    o+=S('line',{x1:ox,y1:yp,x2:ox+bw+4,y2:yp,stroke:cComp,'stroke-dasharray':'4 3','stroke-opacity':.7});
+    o+=S('text',{...txtAttr,x:ox+bw+6,y:yp+4,'font-size':12,fill:cComp},"d'");
+  }
+  $('secSvg').innerHTML=o;
+}
+
+function drawElevation(r){
+  const cFill=cssVar('--concrete-fill'),cStroke=cssVar('--concrete-stroke'),cBot=cssVar('--rebar-bot'),cComp=cssVar('--rebar-comp'),cTop=cssVar('--rebar-top'),cSt=cssVar('--stirrup'),cMuted=cssVar('--muted');
+  const txtAttr={'font-family':'Tahoma,Arial','font-size':13,fill:cMuted,style:'direction:ltr;unicode-bidi:plaintext'};
+  const dimLine=(x1,y1,x2,y2)=>S('line',{x1,y1,x2,y2,stroke:cMuted,'stroke-width':1.2,'marker-start':'url(#ar2)','marker-end':'url(#ar2)'});
+
+  const x0=60,x1=480,y0=70,hh=90,y1=y0+hh;
+  let o=`<defs><marker id="ar2" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${cMuted}"/></marker></defs>`;
+  o+=S('rect',{x:x0,y:y0,width:x1-x0,height:hh,fill:cFill,stroke:cStroke,'stroke-width':2});
+  if(stirOn){
+    const len=x1-x0,pxPer=(len-20)/(r.L*1000),sp=Math.max(r.s>0?r.s*pxPer:20,4);
+    for(let p=10;p<=len-10+.01;p+=sp)o+=S('line',{x1:x0+p,y1:y0+8,x2:x0+p,y2:y1-8,stroke:cSt,'stroke-width':1.4});
+  }
+  const bt=Math.max(3,Math.min(7,r.db/4)),tt=Math.max(2.5,Math.min(7,r.dt/4));
+  o+=S('line',{x1:x0+6,y1:y1-8,x2:x1-6,y2:y1-8,stroke:cBot,'stroke-width':bt,'stroke-linecap':'round'});
+  if(r.layers>1)o+=S('line',{x1:x0+6,y1:y1-8-bt-5,x2:x1-6,y2:y1-8-bt-5,stroke:cBot,'stroke-width':bt,'stroke-linecap':'round'});
+  if(r.nTop>0){const topStroke=r.needComp?cComp:cTop;const topAttrs=r.needComp?{x1:x0+6,y1:y0+8,x2:x1-6,y2:y0+8,stroke:topStroke,'stroke-width':tt,'stroke-linecap':'round'}:{x1:x0+6,y1:y0+8,x2:x1-6,y2:y0+8,stroke:topStroke,'stroke-width':Math.max(1.8,tt*0.65),'stroke-dasharray':'7 5','stroke-linecap':'round','stroke-opacity':0.85};o+=S('line',topAttrs);}
+  const sx=[x0+16,x1-16];
+  sx.forEach(x=>{
+    o+=S('path',{d:`M${x},${y1} L${x-14},${y1+22} L${x+14},${y1+22} Z`,fill:cFill,stroke:cStroke,'stroke-width':2});
+    o+=S('line',{x1:x-20,y1:y1+25,x2:x+20,y2:y1+25,stroke:cStroke,'stroke-width':2});
+  });
+  o+=dimLine(sx[0],y1+50,sx[1],y1+50)+S('text',{...txtAttr,x:(sx[0]+sx[1])/2,y:y1+68,'text-anchor':'middle'},'L = '+f(r.L,2)+' m');
+  o+=S('text',{...txtAttr,x:(x0+x1)/2,y:y0-34,'text-anchor':'middle','font-weight':700,fill:cBot},r.n+' Ø'+f(r.db,0)+(r.layers>1?' ('+r.layers+(lang==='fa'?' ردیف':' layers')+')':''));
+  o+=S('line',{x1:(x0+x1)/2,y1:y0-26,x2:(x0+x1)/2+30,y2:y1-8,stroke:cBot,'stroke-width':1,'stroke-dasharray':'3 3'});
+  if(r.nTop>0){const topLbl=r.needComp?(r.nTop+' Ø'+f(r.dt,0)):(r.nTop+' Ø'+f(r.dt,0)+(lang==='fa'?' (نگهدارنده)':' (hanger)'));o+=S('text',{...txtAttr,x:x0,y:y0-10,'text-anchor':'start',fill:r.needComp?cComp:cTop,'font-weight':r.needComp?700:400},topLbl);}
+  if(stirOn)o+=S('text',{...txtAttr,x:x1,y:y0-10,'text-anchor':'end',fill:cSt},'Ø'+f(r.st,0)+' @ '+(r.s>0?r.s:'—'));
+  $('elvSvg').innerHTML=o;
+}
+
+function drawLegend(r){
+  const cBot=cssVar('--rebar-bot'),cComp=cssVar('--rebar-comp'),cTop=cssVar('--rebar-top');
+  $('legend').innerHTML=
+   `<span><i class="dot" style="background:${cBot}"></i>${tr('میلگرد کششی پیشنهادی','Selected tension bars')}: <b>${r.n} Ø${f(r.db,0)}</b> (As = ${f(r.Asprov,0)} mm²)</span>`+
+   (r.nTop>0?`<span><i class="dot" style="background:${r.needComp?cComp:cTop}"></i>${r.needComp?tr('میلگرد فشاری پیشنهادی','Selected compression bars'):tr('میلگرد بالا (نگهدارنده)','Top bars (hangers)')}: <b>${r.nTop} Ø${f(r.dt,0)}</b>${r.needComp?` (As' = ${f(r.Ascprov,0)} mm²)`:''}</span>`:'')+
+   (stirOn?`<span><i class="sq"></i>${tr('خاموت','Stirrup')} (${r.legs}-leg): <b>Ø${f(r.st,0)} @ ${r.s>0?r.s:'—'} mm</b></span>`:'');
+}
+function setBadge(id,cls,msg){const e=$(id);e.className='badge '+cls;e.textContent=msg}
+
+/* ---------- plots ---------- */
+function plot(id,pts,o){
+  const c=$(id),ctx=c.getContext('2d'),w=c.width,h=c.height;
+  const grid=cssVar('--chart-grid'),txt=cssVar('--chart-text'),prim=cssVar('--primary');
+  ctx.clearRect(0,0,w,h);ctx.direction='ltr';
+  const x0=70,x1=w-40,ymax=Math.max(...pts.map(q=>Math.abs(q[1])),1e-9);
+  let base,dir,amp;
+  if(o.base==='mid'){base=h/2;dir=-1;amp=h/2-45}
+  else if(o.base==='top'){base=38;dir=1;amp=h-90}
+  else{base=h-40;dir=-1;amp=h-90}
+  const X=t=>x0+t*(x1-x0),Y=v=>base+dir*v/ymax*amp;
+  ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0-10,base);ctx.lineTo(x1+10,base);ctx.stroke();
+  ctx.fillStyle=theme==='dark'?'rgba(129,140,248,.18)':'rgba(79,70,229,.12)';
+  ctx.beginPath();ctx.moveTo(X(pts[0][0]),base);pts.forEach(q=>ctx.lineTo(X(q[0]),Y(q[1])));ctx.lineTo(X(pts[pts.length-1][0]),base);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=prim;ctx.lineWidth=3;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke();
+  ctx.fillStyle=txt;ctx.font='14px Arial';
+  ctx.textAlign='center';ctx.fillText('0',X(0),base+(o.base==='top'?-8:18));ctx.fillText(f(o.L,2)+' m',X(1),base+(o.base==='top'?-8:18));
+  (o.marks||[]).forEach(m=>{
+    const px=X(m.t),py=Y(m.v);ctx.fillStyle=prim;ctx.beginPath();ctx.arc(px,py,4.5,0,7);ctx.fill();
+    ctx.font='bold 14px Arial';ctx.textAlign=m.align||'center';ctx.fillText(m.text,px+(m.dx||0),py+(m.dy||(m.v>=0?-10:20)));
+  });
+}
+function drawDiagrams(r){
+  const L=r.L,Mm=r.Mu,N=100,M1=[];
+  for(let i=0;i<=N;i++){const t=i/N;M1.push([t,4*Mm*t*(1-t)])}
+  plot('moment',M1,{base:'top',L,marks:[{t:.5,v:Mm,text:'Mmax = '+f(Mm,1),dy:20}]});
+  
+  $('diagNote').textContent=r.mode==='DL'
+    ?`wu = ${f(r.gD,2)}×${f(r.D,2)} + ${f(r.gL,2)}×${f(r.Lv,2)} = ${f(r.wu,2)} kN/m`
+    :tr('نمودار لنگر به شکل بار گسترده یکنواخت و با Mu واردشده رسم شده است.','Moment diagram is drawn in the shape of a uniform load using the entered Mu.');
+}
+
+/* ---------- flexure calc panel ---------- */
+const row=(a,b,c)=>`<tr><td>${a}</td><td class="ltr">${b}</td><td class="ltr"><b>${c}</b></td></tr>`;
+function fillCalc(r){
+  $('dval').textContent=f(r.d,1);$('mval').textContent=f(r.Mu,2);
+  $('asval').textContent=f(r.As,0);$('ascval').textContent=r.needComp?f(r.AscReq,0):tr('لازم نیست','not needed');$('asmin').textContent=f(r.Asmin,0);
+  $('bars').textContent=r.n+' × Ø'+f(r.db,0);$('barDia').textContent='As,prov = '+f(r.Asprov,0)+' mm²';
+  $('cbars').textContent=r.needComp?r.nTop+' × Ø'+f(r.dt,0):(r.nTop+' × Ø'+f(r.dt,0));$('cbarDia').textContent=r.needComp?"As',prov = "+f(r.Ascprov,0)+' mm²':tr('نگهدارنده بالا','top hangers');
+  $('phiMn').textContent=f(r.cap.M,2);
+  let t=`<tr><th>${tr('موضوع','Item')}</th><th>${tr('رابطه با اعداد','Equation with values')}</th><th>${tr('نتیجه','Result')}</th></tr>`;
+  t+=row(tr('بار نهایی','Factored load'),r.mode==='DL'?`wu = γD·D + γL·L = ${f(r.gD,2)}×${f(r.D,2)} + ${f(r.gL,2)}×${f(r.Lv,2)}`:`Mu (${tr('ورودی','input')})`,r.mode==='DL'?f(r.wu,3)+' kN/m':'—');
+  t+=row(tr('لنگر نهایی','Factored moment'),r.mode==='DL'?`Mu = wu L²/8`:`Mu (${tr('ورودی','input')})`,`${f(r.Mu,2)} kN·m`);
+  t+=row(tr('عمق مؤثر','Effective depth'),`d = h − cover − φst − db/2${r.layers>1?' − (n_layers−1)(db+gap)/2':''} = ${f(r.h,0)} − ${f(r.cov,0)} − ${f(r.st,0)} − ${f(r.db/2,1)}${r.layers>1?` − ${(r.layers-1)*(r.db+r.gap)/2}`:''}`,f(r.d,1)+' mm');
+  t+=row("d'",`d' = cover + φst + dt/2 = ${f(r.cov,0)} + ${f(r.st,0)} + ${f(r.dt/2,1)}`,f(r.dp,1)+' mm');
+  t+=row('β1',`β1 = 0.85 − 0.05(f'c−28)/7 ≥ 0.65`,f(r.beta,3));
+  t+=row('As,min',`max(0.25√f'c/fy , 1.4/fy)·b·d`,f(r.Asmin,0)+' mm²');
+  t+=`<tr><th colspan="3">${tr('گام ۱: آیا آرماتور تک‌کششی کافی است؟','Step 1: is tension-only steel enough?')}</th></tr>`;
+  t+=row(tr('حد کشش‌کنترل (εt = 0.005)','Tension-controlled limit (εt = 0.005)'),`c,max = 0.003/(0.003+0.005)·d = 0.375 d ; a,max = β1 c,max`,`${f(r.cmax,1)} ; ${f(r.amax,1)} mm`);
+  t+=row('As1',`As1 = 0.85 f'c b a,max / fy`,f(r.As1,0)+' mm²');
+  t+=row('φMn,max',`φ Mn1 = 0.9 As1 fy (d − a,max/2)`,f(r.phiMn1,2)+' kN·m');
+  t+=row(tr('نتیجه','Decision'),`Mu ${r.needComp?'>':'≤'} φMn,max : ${f(r.Mu,2)} ${r.needComp?'>':'≤'} ${f(r.phiMn1,2)}`,r.needComp?`<span class="off">${tr('آرماتور فشاری لازم است','compression steel required')}</span>`:`<span class="on">${tr('فقط کششی کافی است','tension steel only')}</span>`);
+  if(r.needComp){
+    t+=`<tr><th colspan="3">${tr('گام ۲: طراحی آرماتور فشاری (مقطع دوبل)','Step 2: compression steel (doubly reinforced)')}</th></tr>`;
+    t+=row(tr('تنش فولاد فشاری','Compression steel stress'),`εs' = 0.003 (c,max − d')/c,max ; fs' = min(fy , Es εs')`,f(r.fscD,1)+' MPa');
+    t+=row('Mn2',`Mn2 = Mu/0.9 − Mn1 = ${f(r.Mu,2)}/0.9 − ${f(r.Mn1,2)}`,f(r.Mn2,2)+' kN·m');
+    t+=row("As'",`As' = Mn2 / ((fs' − 0.85 f'c)(d − d'))`,f(r.AscReq,0)+' mm²');
+    t+=row('As',`As = As1 + As'(fs' − 0.85 f'c)/fy`,f(r.req,0)+' mm²');
+  }else t+=row(tr('فولاد کششی موردنیاز','Required tension steel'),`φMn(As) = Mu ${tr('(حل عددی)','(numerical solve)')}`,f(r.req,0)+' mm²');
+  t+=`<tr><th colspan="3">${tr('انتخاب خودکار میلگرد و کنترل نهایی (سازگاری کرنش)','Auto bar selection and final check (strain compatibility)')}</th></tr>`;
+  t+=row(tr('میلگرد کششی پیشنهادی','Selected tension bars'),`n = ⌈max(As, As,min)/(π db²/4)⌉ = ⌈${f(r.As,0)}/${f(r.area,1)}⌉ ; ${tr('حداکثر در هر ردیف','max per layer')} = ${r.perLayer}`,`${r.n} Ø${f(r.db,0)} → ${f(r.Asprov,0)} mm²`);
+  t+=row(r.needComp?tr('میلگرد فشاری پیشنهادی','Selected compression bars'):tr('میلگرد بالا','Top bars'),r.needComp?`n' = ⌈As'/(π dt²/4)⌉ ≥ 2 ; ${tr('حداکثر در یک ردیف','max in one row')} = ${r.perTop}`:tr('نگهدارنده‌ی خاموت؛ در ظرفیت لحاظ نشده','stirrup hangers; not counted in capacity'),r.nTop>0?`${r.nTop} Ø${f(r.dt,0)}${r.needComp?' → '+f(r.Ascprov,0)+' mm²':''}`:'—');
+  t+=row(tr('تار خنثی','Neutral axis'),`${tr('تعادل نیروها','force equilibrium')} → c , a = β1 c`,`${f(r.cap.c,1)} ; ${f(r.cap.a,1)} mm`);
+  t+=row(tr('کرنش کششی','Tensile strain'),`εt = 0.003 (d − c)/c`,f(r.cap.eps,4)+(r.cap.eps>=.005?tr(' (کشش‌کنترل)',' (tension-controlled)'):r.cap.eps>=.004?tr(' (گذار)',' (transition)'):tr(' (< 0.004 ناپذیرفتنی)',' (< 0.004 not permitted)')));
+  t+=row('φ',`φ = 0.65 + 0.25 (εt − εty)/(0.005 − εty) , 0.65 ≤ φ ≤ 0.90`,f(r.cap.phi,3));
+  t+=row('φMn',`Mn = ${f(r.cap.Mn,2)} ; φMn ${r.cap.M+1e-9>=r.Mu?'≥':'<'} Mu`,`${f(r.cap.M,2)} ${r.cap.M+1e-9>=r.Mu?'≥':'<'} ${f(r.Mu,2)} kN·m`);
+  $('steps').innerHTML=t;
+  drawDiagrams(r);
+}
+
+/* ---------- stirrup panel ---------- */
+function fillStir(r){
+  $('svVu').textContent=f(r.Vu,2);
+  $('svVc').textContent=f(r.phiV*r.Vc,2);
+  $('svVs').textContent=f(r.phiV*r.Vs,2);
+  $('svS').textContent='Ø'+f(r.st,0)+' @ '+(r.s>0?r.s:'—');
+  $('svS2').textContent='mm ('+r.legs+'-leg)';
+  $('svD').textContent=f(r.d,1);
+  $('svSmax').textContent=f(r.sLim,0);
+  $('sOut').value=r.s>0?`Ø${f(r.st,0)} @ ${r.s} mm`:tr('ناممکن (<50mm)','Invalid (<50mm)');
+
+  if(r.shearOk)setBadge('stBadge','',tr(`✔ خاموت ${r.legs} شاخه Ø${f(r.st,0)} با فاصله‌ی ${r.s} میلی‌متر کافی است.`,`✔ ${r.legs}-leg stirrups Ø${f(r.st,0)} @ ${r.s} mm are adequate.`));
+  else if(r.Vs>r.VsMax)setBadge('stBadge','bad',tr('✖ برش زیاد است (Vs > 0.66√f\'c b d)؛ مقطع یا مقاومت بتن را افزایش دهید.','✖ Shear too high (Vs > 0.66√f\'c b d); increase the section or concrete strength.'));
+  else setBadge('stBadge','warn',tr('⚠ فاصله‌ی خاموت کمتر از ۵۰ میلی‌متر می‌شود؛ قطر یا تعداد شاخه خاموت را افزایش دهید.','⚠ Stirrup spacing falls below 50 mm; use a larger stirrup or more legs.'));
+
+  let t=`<tr><th>${tr('موضوع','Item')}</th><th>${tr('رابطه با اعداد','Equation with values')}</th><th>${tr('نتیجه','Result')}</th></tr>`;
+  t+=row('Vc',`Vc = 0.17 λ √f'c b d = 0.17×${f(Math.sqrt(r.fc),2)}×${f(r.b,0)}×${f(r.d,1)}/1000`,f(r.Vc,2)+' kN');
+  t+=row('Vs',`Vs = Vu/φ − Vc = ${f(r.Vu,2)}/${r.phiV} − ${f(r.Vc,2)} ≥ 0 ; Vs,max = 0.66√f'c b d = ${f(r.VsMax,1)}`,f(r.Vs,2)+' kN '+(r.Vs<=r.VsMax?'✔':'✖'));
+  t+=row(tr('حداقل خاموت','Min. stirrups'),`${r.needMin?tr('لازم','required'):tr('لازم نیست','not required')} (Vu ${r.needMin?'>':'≤'} φVc/2) ; Av/s,min = max(0.062√f'c b/fyt , 0.35 b/fyt)`,f(r.avsMin,3)+' mm²/mm');
+  t+=row('Av/s',`Av/s = max(Vs/(fyt d) , Av/s,min) ; fyt = ${f(r.fyt,0)}`,f(r.avsReq,3)+' mm²/mm');
+  t+=row(tr('فاصله‌ی خاموت','Stirrup spacing'),`s = min(Av/(Av/s) , s,max) ; Av (${r.legs} legs) = ${f(r.Av,1)} mm² ; s,max = ${f(r.sLim,0)}`,`Ø${f(r.st,0)} @ ${r.s} mm`);
+  $('stSteps').innerHTML=t;
+
+  /* effect of stirrup diameter on longitudinal bars */
+  const desc=x=>x.needComp?`${x.n}Ø${f(x.db,0)} + ${x.nTop}Ø${f(x.dt,0)}'`:`${x.n}Ø${f(x.db,0)}`;
+  const cur=desc(r);
+  let t2=`<tr><th>${tr('قطر خاموت','Stirrup Ø')}</th><th>d (mm)</th><th>${tr('میلگرد طولی پیشنهادی','Auto longitudinal bars')}</th><th>${tr('فاصله‌ی خاموت','Spacing')}</th><th>${tr('نسبت به حالت فعلی','vs. current')}</th></tr>`;
+  let changed=false;
+  [8,10,12,14].forEach(sd=>{
+    const fl=autoFlex(r.p,sd);if(fl.err)return;
+    const sh=shear(fl,fl.d,sd),dsc=desc(fl),same=dsc===cur&&fl.layers===r.layers;
+    if(!same)changed=true;
+    const isCur=sd===r.st;
+    t2+=`<tr class="${isCur?'active-row':''}"><td class="ltr">Ø${sd}${isCur?' ◀':''}</td><td class="ltr">${f(fl.d,1)}</td><td class="ltr">${dsc}${fl.layers>1?` (${fl.layers} ${tr('ردیف','layers')})`:''}</td><td class="ltr">${sh.s>0?'@ '+sh.s:'—'} mm${sh.shearOk?'':' ⚠'}</td><td>${same?tr('بدون تغییر','no change'):tr('تغییر می‌کند','changes')}</td></tr>`;
+  });
+  $('stTable').innerHTML=t2;
+  $('stConclusion').innerHTML=changed
+    ?tr('<b>نتیجه بررسی اثر خاموت:</b> تغییر قطر خاموت به دلیل تغییر عمق مؤثر <code>d</code> و <code>d\'</code> باعث تغییر در آرماتورهای طولی در برخی ردیف‌های جدول شده است. <b>خود خاموت به‌تنهایی مجوز کاهش قطر میلگرد خمشی را نمی‌دهد</b> و کاهش قطر خاموت فقط کمی <code>d</code> را بزرگ‌تر می‌کند.','<b>Stirrup impact result:</b> Changing stirrup diameter alters effective depth <code>d</code> and <code>d\'</code>, shifting longitudinal bars in some rows. <b>Stirrups themselves do not reduce flexural bar demand.</b>')
+    :tr('<b>نتیجه بررسی اثر خاموت:</b> برای این مقطع، تغییر قطر خاموت (۸ تا ۱۴ میلی‌متر) تعداد و قطر میلگردهای کششی و فشاری را تغییر نمی‌دهد. خاموت برای مهار برش است و باعث کاهش قطر میلگردهای طولی نمی‌شود.','<b>Stirrup impact result:</b> For this section, changing stirrup diameter (8–14 mm) does not change tension or compression bar counts/diameters. Stirrups resist shear and do not reduce longitudinal bar diameters.');
+
+  /* alternative longitudinal bar diameters */
+  let t3=`<tr><th>${tr('قطر میلگرد کششی','Tension Ø')}</th><th>${tr('میلگرد کششی','Tension bars')}</th><th>${tr('میلگرد فشاری','Compression bars')}</th><th>${tr('وضعیت','Status')}</th></tr>`;
+  [14,16,18,20,22,25,28].forEach(dd=>{
+    const fl=flexWithDia(r.p,r.st,dd,r.dt);
+    if(fl.err){t3+=`<tr><td class="ltr">Ø${dd}</td><td colspan="3">${fl.err}</td></tr>`;return}
+    const isCur=dd===r.db;
+    t3+=`<tr class="${isCur?'active-row':''}"><td class="ltr">Ø${dd}${isCur?' ◀':''}</td><td class="ltr">${fl.n}Ø${dd}${fl.layers>1?` (${fl.layers} ${tr('ردیف','layers')})`:''} · ${f(fl.Asprov,0)} mm²</td><td class="ltr">${fl.needComp?fl.nTop+'Ø'+f(fl.dt,0):tr('لازم نیست','not needed')}</td><td>${fl.flexOk?'<span class="on">✔</span>':'<span class="off">✖</span>'}</td></tr>`;
+  });
+  $('dbTable').innerHTML=t3;
+}
+
+function run(){
+  if(!hasCalculated)return;
+  const r=compute();
+  if(r.err){
+    $('secSvg').innerHTML='';
+    $('elvSvg').innerHTML='';
+    $('legend').innerHTML='';
+    setBadge('badge','bad',r.err);
+    return;
+  }
+  drawSection(r);drawElevation(r);drawLegend(r);
+  const steel=r.needComp
+    ?tr(`پیشنهاد خودکار: آرماتور کششی ${r.n}Ø${f(r.db,0)} + آرماتور فشاری ${r.nTop}Ø${f(r.dt,0)}`,`Auto design: tension ${r.n}Ø${f(r.db,0)} + compression ${r.nTop}Ø${f(r.dt,0)}`)
+    :tr(`پیشنهاد خودکار: فقط آرماتور کششی ${r.n}Ø${f(r.db,0)} (آرماتور فشاری لازم نیست)`,`Auto design: tension steel only ${r.n}Ø${f(r.db,0)} (no compression steel needed)`);
+  if(r.flexOk){
+    if(stirOn&&!r.shearOk)setBadge('badge','warn',tr('✔ خمش کافی است ولی خاموت: ','✔ Flexure OK but stirrups: ')+(r.Vs>r.VsMax?tr('برش زیاد است.','shear too high.'):tr('فاصله کمتر از ۵۰ میلی‌متر.','spacing below 50 mm.')));
+    else setBadge('badge','',`✔ ${steel}${stirOn?tr(` و خاموت ${r.legs} شاخه Ø${f(r.st,0)} @ ${r.s} mm`,` and ${r.legs}-leg stirrups Ø${f(r.st,0)} @ ${r.s} mm`):''}`);
+  }
+  else if(r.tooMany)setBadge('badge','bad',tr('✖ میلگردهای کششی بیش از ۳ ردیف می‌شوند؛ ابعاد مقطع را بزرگ‌تر کنید.','✖ More than 3 tension layers needed; enlarge the section.'));
+  else if(r.topTooMany)setBadge('badge','bad',tr(`✖ میلگردهای فشاری (${r.nTop} عدد) در یک ردیف جا نمی‌شوند؛ مقطع را عریض‌تر یا عمیق‌تر کنید.`,`✖ ${r.nTop} compression bars do not fit in one row; widen or deepen the section.`));
+  else if(r.cap.eps<.004)setBadge('badge','bad',tr('✖ کرنش کششی کمتر از ۰٫۰۰۴ است؛ ابعاد مقطع را بزرگ‌تر کنید.','✖ Tensile strain is below 0.004; enlarge the section.'));
+  else setBadge('badge','warn',tr('⚠ ظرفیت خمشی کمتر از Mu است؛ ابعاد یا مصالح را بازبینی کنید.','⚠ Flexural strength is below Mu; revise dimensions or materials.'));
+  if(calcOpen)fillCalc(r);
+  if(stirOn)fillStir(r);
+}
+updToggle();setLang();
+</script>
+<script>
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installPwaBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
